@@ -1,0 +1,68 @@
+:root {
+  --bg-color: #f4eee4;
+  --text-main: #1a1a1a;
+  --btn-dark-bg: #1f1d1e;
+  --btn-dark-text: #ffffff;
+  --btn-outline-border: #333333;
+  --accent-color: #cf784a;
+  --shape-orange: #d88352;
+  --shape-dark: #322b27;
+  --shape-light: #decbb4;
+  --input-border: #d8d0c5;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #f4eee4;
+  color: #1a1a1a;
+  font-family: "Montserrat", sans-serif;
+  min-height: 100vh;
+}
+
+.app-wrapper {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo {
+  font-family: "Cinzel", serif;
+  letter-spacing: 0.12em;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: none;
+}
+.btn-primary {
+  background: #1f1d1e;
+  color: #ffffff;
+}
+.btn-primary:hover {
+  background: #000000;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.btn-secondary {
+  background: transparent;
+  border: 1px solid #333333;
+  color: #1a1a1a;
+}
+.btn-secondary:hover {
+  background: rgba(0, 0, 0, 0.05);
+}/*# sourceMappingURL=style.css.map */

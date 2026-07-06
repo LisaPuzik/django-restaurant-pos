@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Добро Пожаловать{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/welcome.css' %}">
+{% endblock %}
+
+{% block content %}
+        <div class="artwork">
+            <div class="art-circle"></div>
+            <div class="art-sax-player">
+                <img src="{% static 'img/dance.png' %}" alt="Джазмен">
+            </div>
+        </div>
+
+        <header class="header">
+            <h1 class="logo">TAMBOUR</h1>
+            <p class="subtitle">JAZZ BAR</p>
+        </header>
+
+        <main class="main-content">
+        </main>
+
+        <footer class="actions">
+            <a href="{% url 'login' %}" class="btn btn-primary">Войти</a>
+            <a href="{% url 'register' %}" class="btn btn-secondary">Зарегистрироваться</a>
+            <a href="{% url 'menu' %}" class="btn btn-text">Продолжить как гость</a>
+        </footer>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Меню{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/menu.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="bg-artwork">
+        <div class="art-lines"></div>
+        <div class="art-circle-orange"></div>
+        <img src="{% static 'img/jazzmanbw.png' %}" alt="" class="art-sax" onerror="this.style.display='none'">
+    </div>
+
+    <main class="container">
+        <header class="header">
+            <div class="logo-wrapper">
+                <div class="logo">TAMBOUR</div>
+                <div class="subtitle">JAZZ BAR</div>
+            </div>
+            
+            <div class="header-actions">
+                <!-- Кнопка Профиля -->
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="cart-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span class="btn-text">{{ request.user.first_name|default:request.user.username }}</span>
+                    </a>
+                {% else %}
+                    <div class="cart-btn disabled">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span class="btn-text">Гость</span>
+                    </div>
+                {% endif %}
+
+                <!-- Кнопка Корзины -->
+                <a href="{% url 'cart' %}" class="cart-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="btn-text">Заказ</span>
+                    {% if cart_count > 0 %}
+                        <span class="cart-badge">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+
+                
+            </div>
+        </header>
+
+        <h1 class="page-title">МЕНЮ</h1>
+        <div class="search-container">
+            <form action="." method="GET">
+                <input type="text" name="q" class="search-input" value="{{ search_query }}" placeholder="Поиск по меню...">
+                {% if current_category %}
+                    <input type="hidden" name="category" value="{{ current_category }}">
+                {% endif %}
+            </form>
+        </div>
+
+        <nav class="nav-categories">
+            <a href="?{% if search_query %}q={{ search_query }}{% endif %}" class="nav-link {% if not current_category %}active{% endif %}">ВСЁ МЕНЮ</a>
+            {% for cat in categories %}
+                <a href="?category={{ cat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}" 
+                   class="nav-link {% if current_category == cat.slug %}active{% endif %}">
+                    {{ cat.name }}
+                </a>
+            {% endfor %}
+        </nav>
+        {% if not is_bar_open %}
+        <div style="background: #adadad60; color: #7a7a7a; padding: 15px; text-align: center; border-radius: 12px; margin-bottom: 20px; font-weight: 600; border: 1px solid #ccc;">
+            Заказы временно не принимаются
+        </div>
+        {% endif %}
+        <div class="menu-content">
+            {% for product in page_obj %}
+                {% ifchanged product.category.name %}
+                    {% if not forloop.first %}</div>{% endif %}
+                    
+                    <div class="category-header">
+                        <h2>{{ product.category.name }}</h2>
+                    </div>
+                    
+                    <div class="grid">
+                {% endifchanged %}
+                <div class="card">
+                    <div class="card-img-wrapper">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <img src="{% static 'img/placeholder.png' %}" alt="No image">
+                        {% endif %}
+                    </div>
+                    <h3 class="card-title">{{ product.name }}</h3>
+                    <p class="card-desc">{{ product.description }}</p>
+                    <span class="card-price">{{ product.price |floatformat:0 }} ₽</span>
+                    {% if is_bar_open %}
+                        <form action="{% url 'add_to_cart' product.id %}" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn-add">+ Добавить</button>
+                        </form>
+                    {% else %}
+                        <button class="btn-add" style="border-color: #ccc; color: #999; cursor: not-allowed;" disabled>Недоступно</button>
+                    {% endif %}
+                </div>
+
+                {% if forloop.last %}</div>{% endif %}
+            
+            {% empty %}
+                <div class="empty-state">
+                    По вашему запросу ничего не найдено
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}" class="page-item">&larr;</a>
+            {% else %}
+                <span class="page-item dots" style="opacity: 0.3">&larr;</span>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="page-item active">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}" class="page-item">{{ num }}</a>
+                {% elif num == 1 or num == page_obj.paginator.num_pages %}
+                     <a href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}" class="page-item">{{ num }}</a>
+                {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
+                    <span class="page-item dots">...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}" class="page-item">&rarr;</a>
+            {% else %}
+                <span class="page-item dots" style="opacity: 0.3">&rarr;</span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </main>
+{% endblock %}

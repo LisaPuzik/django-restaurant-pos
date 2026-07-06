@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tambour POS | Авторизация персонала</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --pos-bg: #121212;
+            --pos-surface: #1e1e1e;
+            --pos-text: #ffffff;
+            --pos-text-muted: #888888;
+            --pos-accent: #cf784a;
+            --pos-error: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--pos-bg);
+            color: var(--pos-text);
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-terminal {
+            background-color: var(--pos-surface);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid #333;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-text {
+            font-family: "Cinzel", serif;
+            font-size: 28px;
+            letter-spacing: 0.1em;
+            color: var(--pos-accent);
+        }
+
+        .system-label {
+            font-size: 12px;
+            color: var(--pos-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-top: 5px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 13px;
+            color: var(--pos-text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px;
+            background: #2a2a2a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--pos-accent);
+            background: #333;
+        }
+
+        .btn-pos {
+            width: 100%;
+            padding: 18px;
+            background: var(--pos-accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-pos:hover {
+            background: #e08b5d;
+        }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--pos-error);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-terminal">
+        <div class="logo-area">
+            <div class="logo-text">TAMBOUR</div>
+            <div class="system-label">Staff Terminal</div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="error-msg">
+                    {{ form.non_field_errors.0 }}
+                </div>
+            {% endif %}
+
+            <div class="input-group">
+                <label for="{{ form.username.id_for_label }}" class="input-label">{{ form.username.label }}</label>
+                <input type="text" 
+                       name="{{ form.username.html_name }}" 
+                       id="{{ form.username.id_for_label }}" 
+                       class="input-field" 
+                       placeholder="ID сотрудника" 
+                       required 
+                       autofocus>
+            </div>
+
+            <div class="input-group">
+                <label for="{{ form.password.id_for_label }}" class="input-label">{{ form.password.label }}</label>
+                <input type="password" 
+                       name="{{ form.password.html_name }}" 
+                       id="{{ form.password.id_for_label }}" 
+                       class="input-field" 
+                       placeholder="••••••••" 
+                       required>
+            </div>
+
+            <button type="submit" class="btn-pos">Открыть терминал</button>
+        </form>
+    </div>
+
+</body>
+</html>

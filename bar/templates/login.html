@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Вход{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <style>
+        .title { color: var(--accent-color); }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <header class="header">
+        <a href="{% url 'welcome' %}" class="back-link" aria-label="Назад">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </a>
+    </header>
+    <div class="artwork-container">
+        <div class="art-circle"></div>
+        <div class="art-lines"></div>
+        <div class="art-mound-dark"></div>
+        <img src="{% static 'img/jazzmannew.png' %}" alt="Instrument" class="art-instrument"> 
+    </div>
+    <div class="text-section">
+        <h1 class="title">Вход</h1>
+        <p class="subtitle">Рады видеть вас снова.<br>Пожалуйста, войдите в свой аккаунт.</p>
+    </div>
+
+    <form method="POST" class="login-form">
+        {% csrf_token %}
+        <div class="input-group">
+            <label for="{{ form.username.id_for_label }}" class="input-label">{{ form.username.label }}</label>
+            <input type="email" 
+                   name="{{ form.username.html_name }}" 
+                   id="{{ form.username.id_for_label }}" 
+                   class="input-field" 
+                   placeholder="Введите email" 
+                   required 
+                   autofocus>
+        </div>
+
+        <div class="input-group">
+            <label for="{{ form.password.id_for_label }}" class="input-label">{{ form.password.label }}</label>
+            <div class="password-wrapper">
+                <input type="password" 
+                       name="{{ form.password.html_name }}" 
+                       id="password-field" 
+                       class="input-field" 
+                       placeholder="Введите пароль" 
+                       required>
+                
+                <button type="button" class="toggle-password" id="eye-button">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Войти</button>
+        </div>
+        {% if form.errors %}
+            <div style="color: #d85252; font-size: 15px; text-align: center; margin-top: -20px; padding-bottom: 10px;">
+                Неверный email или пароль.
+            </div>
+        {% endif %}
+    </form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/hidePassword.js' %}"></script>
+{% endblock %}

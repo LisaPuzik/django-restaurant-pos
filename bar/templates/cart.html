@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Мой счет{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'menu' %}" class="back-link">← Вернуться в меню</a>
+
+<div id="live-cart-zone">
+    {% if not order or not draft_items and not active_items %}
+        <div class="order-panel" style="text-align: center; padding: 50px 20px;">
+            <h2>Ваш счет пуст</h2>
+            <p class="panel-subtitle" style="margin-top: 10px;">Перейдите в меню, чтобы выбрать напитки.</p>
+            <a href="{% url 'menu' %}" class="btn-orange" style="display: inline-block; width: auto; padding: 12px 30px; text-decoration: none;">Открыть меню</a>
+        </div>
+    {% else %}
+    <div class="cart-layout">
+        {% if draft_items %}
+        <div class="order-panel" {% if not active_items %}style="grid-column: 1 / -1; max-width: 600px; margin: 0 auto;"{% endif %}>
+            <div class="panel-header">
+                <h1 class="panel-title">Ваш счёт</h1>
+                <div class="table-badge">Стол {{ order.table.number|default:"-" }}</div>
+            </div>
+            <p class="panel-subtitle">Добавляйте напитки и блюда<br>в ваш счёт в течение вечера</p>
+            <div class="items-list">
+                {% for item in draft_items %}
+                <div class="item-row">
+                    {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" class="item-img" alt="{{ item.product.name }}">
+                    {% else %}
+                        <img src="{% static 'img/placeholder.png' %}" class="item-img" alt="">
+                    {% endif %}
+                    
+                    <div class="item-info">
+                        <div class="item-name">{{ item.product.name }}</div>
+                        <div class="item-meta">{{ item.product.serving_size }} мл/г</div>
+                    </div>
+
+                    <div class="qty-controls">
+                        <form action="{% url 'update_cart_item' item.id 'decrease' %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="qty-btn">−</button>
+                        </form>
+                        <span class="qty-val">{{ item.quantity }}</span>
+                        <form action="{% url 'update_cart_item' item.id 'increase' %}" method="POST">
+                            {% csrf_token %}
+                            <button type="submit" class="qty-btn">+</button>
+                        </form>
+                    </div>
+
+                    <div class="item-price">{{ item.price |floatformat:0 }} ₽</div>
+
+                    <form action="{% url 'update_cart_item' item.id 'delete' %}" method="POST" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="delete-btn" title="Удалить">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="panel-footer">
+                <div class="total-row">
+                    <span>Итого</span>
+                    <span>{{ draft_total |floatformat:0 }} ₽</span>
+                </div>
+                <div class="action-wrapper">
+                    <form action="{% url 'send_to_bar' %}" method="POST" style="width: 100%;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-orange">Оформить заказ</button>
+                    </form>
+                    <span class="help-text">Заказ будет добавлен к вашему активному счёту</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if active_items %}
+        <div class="order-panel" {% if not draft_items %}style="grid-column: 1 / -1; max-width: 600px; margin: 0 auto;"{% endif %}>
+            <div class="panel-header">
+                <h1 class="panel-title">Ваш активный счёт</h1>
+                <div class="table-badge">Стол {{ order.table.number|default:"-" }}</div>
+            </div>
+            <p class="panel-subtitle">Вы можете добавлять позиции<br>в счёт в течение вечера</p>
+
+            <h3 style="font-size: 16px; font-weight: 500; margin-bottom: 16px;">Состав заказа</h3>
+
+            <div class="items-list">
+                {% for item in active_items %}
+                <div class="item-row">
+                    {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" class="item-img" alt="{{ item.product.name }}">
+                    {% else %}
+                        <img src="{% static 'img/placeholder.png' %}" class="item-img" alt="">
+                    {% endif %}
+                    
+                    <div class="item-info">
+                        <div class="item-name">{{ item.product.name }}</div>
+                        <div class="item-meta">{{ item.product.serving_size }} мл/г</div>
+                    </div>
+
+                    <div style="color: #666; font-size: 14px; margin-right: 15px;">× {{ item.quantity }}</div>
+
+                    <div style="text-align: right;">
+                        <div class="item-price" style="margin-bottom: 4px;">{{ item.price |floatformat:0 }} ₽</div>
+                        
+                        {% if item.status == 'received' %}
+                            <div class="status-badge status-received">⊙ Принят</div>
+                        {% elif item.status == 'preparing' %}
+                            <div class="status-badge status-preparing">↻ Готовится</div>
+                        {% elif item.status == 'served' %}
+                            <div class="status-badge status-served">✓ Готов</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="panel-footer">
+                <div class="total-row">
+                    <span>Сумма счёта</span>
+                    <span>{{ order.total_price |floatformat:0 }} ₽</span>
+                </div>
+                <div class="action-wrapper">
+                    {% if order.status == 'awaiting_payment' %}
+                    <div style="width: 100%; background: #fdf8f4; border: 1px solid var(--accent-color); color: var(--accent-color); padding: 16px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 15px;">
+                        Заказ ожидает оплаты
+                    </div>
+                {% else %}
+                    <button type="button" class="btn-outline-orange" onclick="openModal()">
+                        🛎 Попросить счёт
+                    </button>
+                    <span class="help-text">Официант подготовит счёт и подойдет к вам</span>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<div class="modal-overlay" id="paymentModal" data-show="{{ show_modal|yesno:'true,false'|default:'false' }}">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()">×</button>
+        
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div style="width: 50px; height: 50px; background: #faede6; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                <span style="color: var(--accent-color); font-size: 24px;">🛎</span>
+            </div>
+            <h2 style="font-size: 22px; font-weight: 500;">Попросить счёт?</h2>
+            <p style="color: #666; font-size: 14px; margin-top: 8px;">Официант подготовит счёт и подойдет к вашему столу для расчёта.</p>
+        </div>
+
+        <div style="background: #fdf8f4; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px;">
+                <span style="color: #666;">📍 Стол</span>
+                <span style="font-weight: 500;">{{ order.table.number|default:"-" }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 15px;">
+                <span style="color: #666;">Сумма к оплате</span>
+                <span style="font-weight: 500;" id="modal-total-price">{{ order.total_price |floatformat:0 }} ₽</span>
+            </div>
+        </div>
+
+        <form action="{% url 'request_bill' %}" method="POST" class="checkout-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <label class="section-label">Выберите способ оплаты</label> 
+                
+                <div class="payment-options">
+                    {% for radio in checkout_form.payment_method %}
+                        <div class="payment-item">
+                            {{ radio.tag }}
+                            <label for="{{ radio.id_for_label }}" class="payment-card">
+                                <span class="radio-indicator"></span>
+                                <span class="method-name">{{ radio.choice_label }}</span>
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if user.is_authenticated %}
+                <div class="form-section">
+                    <label for="{{ checkout_form.bonuses_deducted.id_for_label }}" class="section-label">Списать бонусы</label>
+                    
+                    <div class="bonus-input-wrapper">
+                        {{ checkout_form.bonuses_deducted }}
+                        <span class="bonus-currency">₽</span>
+                    </div>
+                    
+                    <p class="field-help">Доступно: {{ user.bonuses }} бонусов</p>
+                    
+                    {% if checkout_form.bonuses_deducted.errors %}
+                        <div class="field-error">
+                            {{ checkout_form.bonuses_deducted.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <div class="checkout-actions">
+                <button type="submit" class="btn-orange">Да, попросить счёт</button>
+                <button type="button" class="btn-cancel" onclick="closeModal()">Отмена</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/cart.js' %}"></script>
+{% endblock %}

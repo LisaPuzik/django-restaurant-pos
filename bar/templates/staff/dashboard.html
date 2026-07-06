@@ -1,0 +1,361 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tambour POS | Терминал</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --pos-bg: #121212;
+            --pos-surface: #1e1e1e;
+            --pos-surface-light: #252932;
+            --pos-text: #ffffff;
+            --pos-text-muted: #888888;
+            --pos-accent: #cf784a;
+            --pos-success: #10b981;
+            --pos-warning: #f59e0b;
+            --pos-danger: #ef4444;
+            --pos-border: #2d323e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { background-color: var(--pos-bg); color: var(--pos-text); font-family: 'Montserrat', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+        .topbar {
+            background-color: var(--pos-surface);
+            height: 70px; padding: 0 30px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--pos-border); position: sticky; top: 0; z-index: 100;
+        }
+        
+        .topbar-left { display: flex; align-items: center; gap: 30px; }
+        .logo-text { font-family: "Cinzel", serif; font-size: 24px; color: var(--pos-accent); font-weight: 700; letter-spacing: 2px;}
+        
+        .server-clock {
+            font-size: 20px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 15px;
+            background: var(--pos-bg); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--pos-border);
+        }
+        .clock-date { font-size: 14px; color: var(--pos-text-muted); font-weight: 500; }
+
+        .topbar-right { display: flex; align-items: center; gap: 20px; }
+        .user-info { text-align: right; }
+        .user-name { font-weight: 600; font-size: 14px; }
+        .user-role { font-size: 12px; color: var(--pos-success); }
+        
+        .btn-logout { background: transparent; border: 1px solid var(--pos-danger); color: var(--pos-danger); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s;}
+        .btn-logout:hover { background: rgba(239, 68, 68, 0.1); }
+
+        .kanban-board {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            height: calc(100vh - 70px);
+        }
+
+        .kanban-column {
+            display: flex; flex-direction: column; height: 100%; border-right: 1px solid var(--pos-border);
+        }
+
+        .column-header {
+            padding: 20px 30px; background: rgba(26, 29, 36, 0.95); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--pos-border); display: flex; justify-content: space-between; align-items: center;
+        }
+        .column-title { font-size: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+        .badge-count { background: var(--pos-surface-light); padding: 4px 10px; border-radius: 20px; font-size: 14px; font-weight: 600; }
+
+        .column-content {
+            padding: 20px; overflow-y: auto; display: grid; align-items: start; gap: 20px;
+        }
+        .col-work .column-content { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+        .col-pay .column-content { grid-template-columns: 1fr; }
+
+        .ticket {
+            background: var(--pos-surface); border: 1px solid var(--pos-border);
+            border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        
+        .ticket-header {
+            background: var(--pos-surface-light); padding: 16px 20px;
+            display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--pos-border);
+        }
+        .t-table { font-size: 22px; font-weight: 800; color: #fff; }
+        .t-time { font-size: 14px; color: var(--pos-text-muted); display: flex; flex-direction: column; align-items: flex-end;}
+        .t-id { font-size: 12px; color: #555; }
+
+        .ticket-body { padding: 10px 20px; }
+        
+        .t-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px dashed var(--pos-border);
+        }
+        .t-item:last-child { border-bottom: none; }
+        
+        .t-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .t-qty { color: var(--pos-text-muted); font-size: 13px; font-weight: 500;}
+        
+        .btn-status {
+            padding: 8px 12px; border-radius: 6px; border: none; font-size: 12px;
+            font-weight: 700; cursor: pointer; color: #fff; text-transform: uppercase; transition: 0.2s;
+        }
+        .bg-blue { background: #3b82f6; } .bg-blue:hover { background: #2563eb; }
+        .bg-orange { background: var(--pos-accent); } .bg-orange:hover { background: #c5653a; }
+        .bg-green-outline { background: transparent; border: 1px solid var(--pos-success); color: var(--pos-success); cursor: default;}
+
+        .ticket.pay-ticket { border-color: var(--pos-warning); }
+        .ticket.pay-ticket .ticket-header { background: rgba(245, 158, 11, 0.1); }
+        
+        .pay-info { padding: 20px; background: rgba(0,0,0,0.3); border-top: 1px solid var(--pos-border); }
+        .pay-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; color: var(--pos-text-muted); }
+        .pay-total { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 20px; font-weight: 700; color: #fff; }
+        
+        .btn-pay {
+            width: 100%; padding: 16px; background: var(--pos-success); color: #fff; border: none;
+            border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+        .btn-pay:hover { background: #059669; }
+
+        .shift-overlay { display: flex; align-items: center; justify-content: center; height: 100vh; width: 100%; }
+        .login-terminal { background-color: var(--pos-surface); width: 100%; max-width: 400px; padding: 40px; border-radius: 16px; border: 1px solid #333; text-align: center; }
+        .btn-pos { width: 100%; padding: 18px; background: var(--pos-accent); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-transform: uppercase; transition: 0.2s; }
+
+        .messages-container {
+            padding: 20px 30px 20px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: alertFadeIn 0.3s ease-out;
+        }
+
+        @keyframes alertFadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--pos-error);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--pos-success);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+        
+        .alert-close {
+            background: none; border: none; 
+            color: inherit; font-size: 18px; 
+            cursor: pointer; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+{% if not active_shift %}
+    <!-- до открытия смены -->
+    <div class="shift-overlay">
+        <div class="login-terminal">
+            <div class="logo-text" style="font-size: 32px; margin-bottom: 10px;">TAMBOUR</div>
+            <div style="font-size: 14px; color: var(--pos-text-muted); margin-bottom: 30px;">Система заблокирована</div>
+            
+            <form action="{% url 'start_shift' %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn-pos">Открыть смену</button>
+            </form>
+            
+            <form action="{% url 'staff_logout' %}" method="POST" style="margin-top: 15px;">
+                {% csrf_token %}
+                <button type="submit" class="btn-pos" style="background: transparent; border: 1px solid var(--pos-border); color: var(--pos-text-muted);">Сменить пользователя</button>
+            </form>
+        </div>
+    </div>
+
+{% else %}
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="logo-text">TAMBOUR</div>
+            <div class="server-clock">
+                <span id="clock-time">00:00:00</span>
+                <span class="clock-date" id="clock-date">Загрузка...</span>
+            </div>
+        </div>
+        
+        <div class="topbar-right">
+            <div class="user-info">
+                <div class="user-name">{{ request.user.first_name|default:request.user.username }}</div>
+                <div class="user-role">Смена открыта с {{ active_shift.start_time|time:"H:i" }}</div>
+            </div>
+            <form action="{% url 'close_shift' %}" method="POST" onsubmit="return confirm('Свести кассу и закрыть смену?');">
+                {% csrf_token %}
+                <button type="submit" class="btn-logout">Закрыть смену</button>
+            </form>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    <span>{{ message }}</span>
+                    <button class="alert-close" onclick="this.parentElement.style.display='none'">×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="kanban-board">
+        
+        <!--ЛЕВАЯ КОЛОНКА-->
+        <div class="kanban-column col-work">
+            <div class="column-header">
+                <div class="column-title">В работе</div>
+                <div class="badge-count">{{ orders_open.count }}</div>
+            </div>
+            
+            <div class="column-content">
+                {% for order in orders_open %}
+                    <div class="ticket">
+                        <div class="ticket-header">
+                            <div class="t-table">Стол {{ order.table.number|default:"Гость" }}</div>
+                            <div class="t-time">
+                                <span>{{ order.date_created|time:"H:i" }}</span>
+                                <span class="t-id">#{{ order.id }}</span>
+                            </div>
+                        </div>
+                        <div class="ticket-body">
+                            {% for item in order.items.all %}
+                                {% if item.status != 'in_cart' and item.status != 'canceled' %}
+                                <div class="t-item">
+                                    <div>
+                                        <div class="t-name">{{ item.product.name }}</div>
+                                        <div class="t-qty">{{ item.quantity }} порц.</div>
+                                    </div>
+                                    
+                                    <div class="t-actions">
+                                        {% if item.status == 'received' %}
+                                            <form action="{% url 'update_item_status' item.id 'preparing' %}" method="POST">
+                                                {% csrf_token %}<button class="btn-status bg-blue">Готовить</button>
+                                            </form>
+                                        {% elif item.status == 'preparing' %}
+                                            <form action="{% url 'update_item_status' item.id 'served' %}" method="POST">
+                                                {% csrf_token %}<button class="btn-status bg-orange">Отдать</button>
+                                            </form>
+                                        {% elif item.status == 'served' %}
+                                            <button class="btn-status bg-green-outline" disabled>✓ Выдано</button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p style="color: var(--pos-text-muted); text-align: center; margin-top: 50px;">Нет активных заказов</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!--ПРАВАЯ КОЛОНКА-->
+        <div class="kanban-column col-pay">
+            <div class="column-header" style="background: rgba(245, 158, 11, 0.1);">
+                <div class="column-title" style="color: var(--pos-warning);">Ожидают расчета</div>
+                <div class="badge-count" style="background: var(--pos-warning); color: #000;">{{ orders_payment.count }}</div>
+            </div>
+            
+            <div class="column-content">
+                {% for order in orders_payment %}
+                    <div class="ticket pay-ticket">
+                        <div class="ticket-header">
+                            <div class="t-table">Стол {{ order.table.number|default:"Гость" }}</div>
+                            <div class="t-time">
+                                <span>Ждет с {{ order.updated_at|time:"H:i" }}</span>
+                                <span class="t-id">#{{ order.id }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="pay-info">
+                            <div class="pay-row">
+                                <span>Метод оплаты:</span>
+                                <span style="color: #fff;">{{ order.get_payment_method_display }}</span>
+                            </div>
+                            <div class="pay-row">
+                                <span>Сумма по меню:</span>
+                                <span>{{ order.total_price }} ₽</span>
+                            </div>
+                            <div class="pay-row">
+                                <span>Списано бонусов:</span>
+                                <span style="color: var(--pos-warning);">- {{ order.bonuses_deducted }} ₽</span>
+                            </div>
+                            
+                            <hr style="border: 0; border-top: 1px dashed var(--pos-border); margin: 15px 0;">
+                            
+                            <div class="pay-total">
+                                <span>К оплате:</span>
+                                <span>{{ order.final_price }} ₽</span>
+                            </div>
+                            {% if unserved_items %}
+                                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid var(--pos-warning); color: var(--pos-warning); padding: 8px; border-radius: 6px; font-size: 12px; margin-bottom: 15px; text-align: center;">
+                                        Не все позиции выданы!
+                                    </div>
+                            {% endif %}
+                            <form action="{% url 'close_order' order.id %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-pay">ПРИНЯТЬ ОПЛАТУ</button>
+                            </form>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p style="color: var(--pos-text-muted); text-align: center; margin-top: 50px;">Нет заказов</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </main>
+{% endif %}
+
+<script>
+    const serverTimeStr = "{{ server_time }}";
+    if (serverTimeStr) {
+        let serverDate = new Date(serverTimeStr);
+        const timeElement = document.getElementById('clock-time');
+        const dateElement = document.getElementById('clock-date');
+        const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+        const dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+        setInterval(() => {
+            serverDate.setSeconds(serverDate.getSeconds() + 1);
+            timeElement.innerText = serverDate.toLocaleTimeString('ru-RU', timeOptions);
+            dateElement.innerText = serverDate.toLocaleDateString('ru-RU', dateOptions);
+        }, 1000);
+    }
+    setInterval(function() {
+        fetch(window.location.href)
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+                const newBoard = newDoc.querySelector('.kanban-board');
+                const currentBoard = document.querySelector('.kanban-board');
+                if (newBoard && currentBoard) {
+                    currentBoard.innerHTML = newBoard.innerHTML;
+                }
+            })
+            .catch(error => console.error('Ошибка обновления:', error));
+    }, 5000);
+</script>
+</body>
+</html>
